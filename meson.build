@@ -1,5 +1,5 @@
 project('zathura-pdf-poppler', 'c',
-  version: '2026.07.18',
+  version: '2026.12.22',
   meson_version: '>=0.61',
   default_options: ['c_std=c23', 'warning_level=3']
 )
