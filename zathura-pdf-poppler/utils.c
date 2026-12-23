@@ -74,14 +74,10 @@ zathura_link_t* poppler_link_to_zathura_link(PopplerDocument* poppler_document, 
     case POPPLER_DEST_FITR:
       target.destination_type = ZATHURA_LINK_DESTINATION_FITR;
       target.page_number      = poppler_destination->page_num - 1;
-      if (poppler_destination->change_left != 0) {
-        target.left = poppler_destination->left;
-      }
-      if (poppler_destination->change_top != 0) {
-        target.top = height - MIN(height, poppler_destination->top);
-      }
-      target.right  = poppler_destination->right;
-      target.bottom = height - MIN(height, poppler_destination->bottom);
+      target.left             = poppler_destination->left;
+      target.top              = height - MIN(height, poppler_destination->top);
+      target.right            = poppler_destination->right;
+      target.bottom           = height - MIN(height, poppler_destination->bottom);
       break;
     case POPPLER_DEST_FITB:
       target.destination_type = ZATHURA_LINK_DESTINATION_FITB;
