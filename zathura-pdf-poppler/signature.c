@@ -44,6 +44,20 @@ static void signature_info_free(void* data) {
   zathura_signature_info_free(signature_info);
 }
 
+/* form fields ignore the rotation of the page, annotations do not */
+static PopplerRectangle get_field_area(GList* annotations, const PopplerRectangle* area) {
+  for (GList* entry = annotations; entry != NULL; entry = g_list_next(entry)) {
+    PopplerAnnotMapping* mapping = entry->data;
+    PopplerRectangle rect;
+    poppler_annot_get_rectangle(mapping->annot, &rect);
+    if (poppler_annot_get_annot_type(mapping->annot) == POPPLER_ANNOT_WIDGET && rect.x1 == area->x1 &&
+        rect.y1 == area->y1 && rect.x2 == area->x2 && rect.y2 == area->y2) {
+      return mapping->area;
+    }
+  }
+  return *area;
+}
+
 girara_list_t* pdf_page_get_signatures(zathura_page_t* page, void* data, zathura_error_t* error) {
   if (page == NULL || data == NULL) {
     if (error) {
@@ -57,6 +71,7 @@ girara_list_t* pdf_page_get_signatures(zathura_page_t* page, void* data, zathura
   PopplerPage* poppler_page = data;
   const double page_height  = zathura_page_get_height(page);
   GList* form_fields        = poppler_page_get_form_field_mapping(poppler_page);
+  GList* annotations        = form_fields != NULL ? poppler_page_get_annot_mapping(poppler_page) : NULL;
 
   for (GList* entry = form_fields; entry && entry->data; entry = g_list_next(entry)) {
     PopplerFormFieldMapping* mapping = (PopplerFormFieldMapping*)entry->data;
@@ -66,10 +81,11 @@ girara_list_t* pdf_page_get_signatures(zathura_page_t* page, void* data, zathura
     }
 
     zathura_signature_info_t* signature = zathura_signature_info_new();
-    signature->position.x1              = mapping->area.x1;
-    signature->position.x2              = mapping->area.x2;
-    signature->position.y1              = page_height - mapping->area.y2;
-    signature->position.y2              = page_height - mapping->area.y1;
+    const PopplerRectangle area         = get_field_area(annotations, &mapping->area);
+    signature->position.x1              = area.x1;
+    signature->position.x2              = area.x2;
+    signature->position.y1              = page_height - area.y2;
+    signature->position.y2              = page_height - area.y1;
 
     // get signature info (Poppler appears to have issues with performing revocation check, therefore disabled for now)
     static const int flags = POPPLER_SIGNATURE_VALIDATION_FLAG_VALIDATE_CERTIFICATE |
@@ -118,6 +134,7 @@ girara_list_t* pdf_page_get_signatures(zathura_page_t* page, void* data, zathura
     girara_list_append(signatures, signature);
   }
 
+  poppler_page_free_annot_mapping(annotations);
   poppler_page_free_form_field_mapping(form_fields);
   return signatures;
 }

@@ -93,7 +93,9 @@ zathura_link_t* poppler_link_to_zathura_link(PopplerDocument* poppler_document, 
     case POPPLER_DEST_FITBV:
       target.destination_type = ZATHURA_LINK_DESTINATION_FITBV;
       target.page_number      = poppler_destination->page_num - 1;
-      target.left             = poppler_destination->top;
+      if (poppler_destination->change_left != 0) {
+        target.left = poppler_destination->left;
+      }
       break;
     case POPPLER_DEST_UNKNOWN:
       target.destination_type = ZATHURA_LINK_DESTINATION_UNKNOWN;
