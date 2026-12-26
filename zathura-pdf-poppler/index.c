@@ -48,9 +48,9 @@ static void build_index(PopplerDocument* poppler_document, girara_tree_node_t* r
     zathura_rectangle_t rect = {0, 0, 0, 0};
     index_element->link      = poppler_link_to_zathura_link(poppler_document, action, rect);
     if (index_element->link == NULL) {
-      zathura_index_element_free(index_element);
-      poppler_action_free(action);
-      continue;
+      /* keep entries without a valid target because they can have children */
+      const zathura_link_target_t target = {ZATHURA_LINK_DESTINATION_UNKNOWN, NULL, 0, -1, -1, -1, -1, 0};
+      index_element->link                = zathura_link_new(ZATHURA_LINK_NONE, rect, target);
     }
 
     poppler_action_free(action);
