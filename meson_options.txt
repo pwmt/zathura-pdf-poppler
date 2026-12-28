@@ -3,3 +3,13 @@ option('plugindir',
   value: '',
   description: 'Install to a different location than Zathura\'s plugin directory'
 )
+option('tests-x11',
+  type: 'feature',
+  value: 'auto',
+  description: 'run tests with xvfb-run'
+)
+option('tests-wayland',
+  type: 'feature',
+  value: 'auto',
+  description: 'run tests with weston'
+)
