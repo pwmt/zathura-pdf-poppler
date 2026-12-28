@@ -68,3 +68,4 @@ pdf = shared_module('pdf-poppler',
 )
 
 subdir('data')
+subdir('tests')
